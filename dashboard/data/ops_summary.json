@@ -1,0 +1,650 @@
+{
+  "kpis": {
+    "total_records": 5200,
+    "actionable_issues": 4027,
+    "total_p0": 211,
+    "overall_avg_rating": 3.05,
+    "overall_sla_compliance_pct": 74.2
+  },
+  "release_health": [
+    {
+      "app_version": "v4.1.0",
+      "total_feedback": 1267,
+      "avg_rating": 3.04,
+      "p0_count": 32,
+      "p1_bug_count": 55,
+      "p0_rate_pct": 2.53,
+      "critical_bug_rate_pct": 6.87,
+      "release_gate_status": "HOLD / BLOCKED"
+    },
+    {
+      "app_version": "v4.2.0",
+      "total_feedback": 1772,
+      "avg_rating": 3.1,
+      "p0_count": 65,
+      "p1_bug_count": 62,
+      "p0_rate_pct": 3.67,
+      "critical_bug_rate_pct": 7.17,
+      "release_gate_status": "HOLD / BLOCKED"
+    },
+    {
+      "app_version": "v4.2.1",
+      "total_feedback": 1343,
+      "avg_rating": 3.07,
+      "p0_count": 45,
+      "p1_bug_count": 58,
+      "p0_rate_pct": 3.35,
+      "critical_bug_rate_pct": 7.67,
+      "release_gate_status": "HOLD / BLOCKED"
+    },
+    {
+      "app_version": "v4.3.0-beta",
+      "total_feedback": 818,
+      "avg_rating": 2.91,
+      "p0_count": 69,
+      "p1_bug_count": 27,
+      "p0_rate_pct": 8.44,
+      "critical_bug_rate_pct": 11.74,
+      "release_gate_status": "HOLD / BLOCKED"
+    }
+  ],
+  "pain_points": [
+    {
+      "issue_cluster": "Missing / Damaged Items & Refund Delay",
+      "category": "Delivery / Ops",
+      "journey_stage": "Post-Order & Delivery",
+      "assigned_team": "Operations",
+      "total_mentions": 777,
+      "p0_mentions": 0,
+      "p1_mentions": 777,
+      "avg_rating": 3.01,
+      "share_of_issues_pct": 19.3
+    },
+    {
+      "issue_cluster": "Peak-Hour Delivery Delays",
+      "category": "Delivery / Ops",
+      "journey_stage": "Post-Order & Delivery",
+      "assigned_team": "Operations",
+      "total_mentions": 689,
+      "p0_mentions": 0,
+      "p1_mentions": 212,
+      "avg_rating": 2.03,
+      "share_of_issues_pct": 17.1
+    },
+    {
+      "issue_cluster": "Hidden Checkout / Surge Fees",
+      "category": "UX Friction",
+      "journey_stage": "Checkout & Payments",
+      "assigned_team": "Product",
+      "total_mentions": 626,
+      "p0_mentions": 0,
+      "p1_mentions": 626,
+      "avg_rating": 1.99,
+      "share_of_issues_pct": 15.5
+    },
+    {
+      "issue_cluster": "Coupon & Promo UX Errors",
+      "category": "UX Friction",
+      "journey_stage": "Checkout & Payments",
+      "assigned_team": "Product",
+      "total_mentions": 402,
+      "p0_mentions": 0,
+      "p1_mentions": 0,
+      "avg_rating": 2.5,
+      "share_of_issues_pct": 10.0
+    },
+    {
+      "issue_cluster": "App Search & Cart Lag",
+      "category": "Bug / Crash",
+      "journey_stage": "Search & Browse",
+      "assigned_team": "Engineering",
+      "total_mentions": 387,
+      "p0_mentions": 0,
+      "p1_mentions": 0,
+      "avg_rating": 2.48,
+      "share_of_issues_pct": 9.6
+    },
+    {
+      "issue_cluster": "Scheduled Delivery & Subscriptions",
+      "category": "Feature Request",
+      "journey_stage": "Checkout & Payments",
+      "assigned_team": "Product",
+      "total_mentions": 347,
+      "p0_mentions": 0,
+      "p1_mentions": 0,
+      "avg_rating": 3.93,
+      "share_of_issues_pct": 8.6
+    },
+    {
+      "issue_cluster": "Map Pin & Address Editing",
+      "category": "UX Friction",
+      "journey_stage": "Onboarding",
+      "assigned_team": "Product",
+      "total_mentions": 261,
+      "p0_mentions": 0,
+      "p1_mentions": 0,
+      "avg_rating": 2.51,
+      "share_of_issues_pct": 6.5
+    },
+    {
+      "issue_cluster": "UPI Checkout Crash / Freeze",
+      "category": "Bug / Crash",
+      "journey_stage": "Checkout & Payments",
+      "assigned_team": "Engineering",
+      "total_mentions": 211,
+      "p0_mentions": 211,
+      "p1_mentions": 0,
+      "avg_rating": 3.57,
+      "share_of_issues_pct": 5.2
+    },
+    {
+      "issue_cluster": "OTP & Login Failure",
+      "category": "Bug / Crash",
+      "journey_stage": "Onboarding",
+      "assigned_team": "Engineering",
+      "total_mentions": 202,
+      "p0_mentions": 0,
+      "p1_mentions": 202,
+      "avg_rating": 1.52,
+      "share_of_issues_pct": 5.0
+    },
+    {
+      "issue_cluster": "Saved Shopping List & Split Pay",
+      "category": "Feature Request",
+      "journey_stage": "Search & Browse",
+      "assigned_team": "Product",
+      "total_mentions": 125,
+      "p0_mentions": 0,
+      "p1_mentions": 0,
+      "avg_rating": 4.51,
+      "share_of_issues_pct": 3.1
+    }
+  ],
+  "sla_compliance": [
+    {
+      "severity": "P0",
+      "user_tier": "free",
+      "ticket_count": 32,
+      "avg_first_response_hrs": 3.83,
+      "avg_resolution_hrs": 13.23,
+      "sla_target_hrs": 4.0,
+      "breached_count": 31,
+      "sla_compliance_pct": 3.1
+    },
+    {
+      "severity": "P0",
+      "user_tier": "plus",
+      "ticket_count": 13,
+      "avg_first_response_hrs": 2.22,
+      "avg_resolution_hrs": 11.38,
+      "sla_target_hrs": 4.0,
+      "breached_count": 11,
+      "sla_compliance_pct": 15.4
+    },
+    {
+      "severity": "P1",
+      "user_tier": "free",
+      "ticket_count": 402,
+      "avg_first_response_hrs": 4.11,
+      "avg_resolution_hrs": 13.37,
+      "sla_target_hrs": 12.0,
+      "breached_count": 231,
+      "sla_compliance_pct": 42.5
+    },
+    {
+      "severity": "P1",
+      "user_tier": "plus",
+      "ticket_count": 165,
+      "avg_first_response_hrs": 1.61,
+      "avg_resolution_hrs": 13.08,
+      "sla_target_hrs": 12.0,
+      "breached_count": 89,
+      "sla_compliance_pct": 46.1
+    },
+    {
+      "severity": "P2",
+      "user_tier": "free",
+      "ticket_count": 350,
+      "avg_first_response_hrs": 4.1,
+      "avg_resolution_hrs": 13.99,
+      "sla_target_hrs": 24.0,
+      "breached_count": 29,
+      "sla_compliance_pct": 91.7
+    },
+    {
+      "severity": "P2",
+      "user_tier": "plus",
+      "ticket_count": 121,
+      "avg_first_response_hrs": 1.65,
+      "avg_resolution_hrs": 15.37,
+      "sla_target_hrs": 24.0,
+      "breached_count": 16,
+      "sla_compliance_pct": 86.8
+    },
+    {
+      "severity": "P3",
+      "user_tier": "free",
+      "ticket_count": 370,
+      "avg_first_response_hrs": 4.04,
+      "avg_resolution_hrs": 14.51,
+      "sla_target_hrs": 48.0,
+      "breached_count": 0,
+      "sla_compliance_pct": 100.0
+    },
+    {
+      "severity": "P3",
+      "user_tier": "plus",
+      "ticket_count": 127,
+      "avg_first_response_hrs": 1.53,
+      "avg_resolution_hrs": 14.18,
+      "sla_target_hrs": 48.0,
+      "breached_count": 0,
+      "sla_compliance_pct": 100.0
+    }
+  ],
+  "weekly_trend": [
+    {
+      "week_start": "2026-10-26",
+      "category": "Bug / Crash",
+      "mentions": 11
+    },
+    {
+      "week_start": "2026-10-26",
+      "category": "Delivery / Ops",
+      "mentions": 18
+    },
+    {
+      "week_start": "2026-10-26",
+      "category": "Feature Request",
+      "mentions": 5
+    },
+    {
+      "week_start": "2026-10-26",
+      "category": "Positive",
+      "mentions": 16
+    },
+    {
+      "week_start": "2026-10-26",
+      "category": "UX Friction",
+      "mentions": 16
+    },
+    {
+      "week_start": "2026-11-02",
+      "category": "Bug / Crash",
+      "mentions": 72
+    },
+    {
+      "week_start": "2026-11-02",
+      "category": "Delivery / Ops",
+      "mentions": 133
+    },
+    {
+      "week_start": "2026-11-02",
+      "category": "Feature Request",
+      "mentions": 50
+    },
+    {
+      "week_start": "2026-11-02",
+      "category": "Positive",
+      "mentions": 97
+    },
+    {
+      "week_start": "2026-11-02",
+      "category": "UX Friction",
+      "mentions": 104
+    },
+    {
+      "week_start": "2026-11-09",
+      "category": "Bug / Crash",
+      "mentions": 65
+    },
+    {
+      "week_start": "2026-11-09",
+      "category": "Delivery / Ops",
+      "mentions": 141
+    },
+    {
+      "week_start": "2026-11-09",
+      "category": "Feature Request",
+      "mentions": 38
+    },
+    {
+      "week_start": "2026-11-09",
+      "category": "Positive",
+      "mentions": 104
+    },
+    {
+      "week_start": "2026-11-09",
+      "category": "UX Friction",
+      "mentions": 105
+    },
+    {
+      "week_start": "2026-11-16",
+      "category": "Bug / Crash",
+      "mentions": 60
+    },
+    {
+      "week_start": "2026-11-16",
+      "category": "Delivery / Ops",
+      "mentions": 157
+    },
+    {
+      "week_start": "2026-11-16",
+      "category": "Feature Request",
+      "mentions": 57
+    },
+    {
+      "week_start": "2026-11-16",
+      "category": "Positive",
+      "mentions": 117
+    },
+    {
+      "week_start": "2026-11-16",
+      "category": "UX Friction",
+      "mentions": 124
+    },
+    {
+      "week_start": "2026-11-23",
+      "category": "Bug / Crash",
+      "mentions": 105
+    },
+    {
+      "week_start": "2026-11-23",
+      "category": "Delivery / Ops",
+      "mentions": 170
+    },
+    {
+      "week_start": "2026-11-23",
+      "category": "Feature Request",
+      "mentions": 66
+    },
+    {
+      "week_start": "2026-11-23",
+      "category": "Positive",
+      "mentions": 167
+    },
+    {
+      "week_start": "2026-11-23",
+      "category": "UX Friction",
+      "mentions": 188
+    },
+    {
+      "week_start": "2026-11-30",
+      "category": "Bug / Crash",
+      "mentions": 104
+    },
+    {
+      "week_start": "2026-11-30",
+      "category": "Delivery / Ops",
+      "mentions": 208
+    },
+    {
+      "week_start": "2026-11-30",
+      "category": "Feature Request",
+      "mentions": 63
+    },
+    {
+      "week_start": "2026-11-30",
+      "category": "Positive",
+      "mentions": 167
+    },
+    {
+      "week_start": "2026-11-30",
+      "category": "UX Friction",
+      "mentions": 197
+    },
+    {
+      "week_start": "2026-12-07",
+      "category": "Bug / Crash",
+      "mentions": 131
+    },
+    {
+      "week_start": "2026-12-07",
+      "category": "Delivery / Ops",
+      "mentions": 233
+    },
+    {
+      "week_start": "2026-12-07",
+      "category": "Feature Request",
+      "mentions": 77
+    },
+    {
+      "week_start": "2026-12-07",
+      "category": "Positive",
+      "mentions": 208
+    },
+    {
+      "week_start": "2026-12-07",
+      "category": "UX Friction",
+      "mentions": 217
+    },
+    {
+      "week_start": "2026-12-14",
+      "category": "Bug / Crash",
+      "mentions": 149
+    },
+    {
+      "week_start": "2026-12-14",
+      "category": "Delivery / Ops",
+      "mentions": 251
+    },
+    {
+      "week_start": "2026-12-14",
+      "category": "Feature Request",
+      "mentions": 77
+    },
+    {
+      "week_start": "2026-12-14",
+      "category": "Positive",
+      "mentions": 197
+    },
+    {
+      "week_start": "2026-12-14",
+      "category": "UX Friction",
+      "mentions": 204
+    },
+    {
+      "week_start": "2026-12-21",
+      "category": "Bug / Crash",
+      "mentions": 103
+    },
+    {
+      "week_start": "2026-12-21",
+      "category": "Delivery / Ops",
+      "mentions": 155
+    },
+    {
+      "week_start": "2026-12-21",
+      "category": "Feature Request",
+      "mentions": 39
+    },
+    {
+      "week_start": "2026-12-21",
+      "category": "Positive",
+      "mentions": 100
+    },
+    {
+      "week_start": "2026-12-21",
+      "category": "UX Friction",
+      "mentions": 134
+    }
+  ],
+  "rice_backlog": [
+    {
+      "issue_cluster": "Hidden Checkout / Surge Fees",
+      "category": "UX Friction",
+      "journey_stage": "Checkout & Payments",
+      "assigned_team": "Product",
+      "reach": 626,
+      "impact_score": 2.0,
+      "confidence": 0.8,
+      "effort_weeks": 1.0,
+      "rice_score": 1001.6
+    },
+    {
+      "issue_cluster": "Missing / Damaged Items & Refund Delay",
+      "category": "Delivery / Ops",
+      "journey_stage": "Post-Order & Delivery",
+      "assigned_team": "Operations",
+      "reach": 777,
+      "impact_score": 2.0,
+      "confidence": 0.9,
+      "effort_weeks": 2.0,
+      "rice_score": 699.3
+    },
+    {
+      "issue_cluster": "UPI Checkout Crash / Freeze",
+      "category": "Bug / Crash",
+      "journey_stage": "Checkout & Payments",
+      "assigned_team": "Engineering",
+      "reach": 211,
+      "impact_score": 3.0,
+      "confidence": 0.95,
+      "effort_weeks": 1.0,
+      "rice_score": 601.4
+    },
+    {
+      "issue_cluster": "Peak-Hour Delivery Delays",
+      "category": "Delivery / Ops",
+      "journey_stage": "Post-Order & Delivery",
+      "assigned_team": "Operations",
+      "reach": 689,
+      "impact_score": 1.31,
+      "confidence": 0.9,
+      "effort_weeks": 3.0,
+      "rice_score": 270.8
+    },
+    {
+      "issue_cluster": "OTP & Login Failure",
+      "category": "Bug / Crash",
+      "journey_stage": "Onboarding",
+      "assigned_team": "Engineering",
+      "reach": 202,
+      "impact_score": 2.0,
+      "confidence": 0.95,
+      "effort_weeks": 1.5,
+      "rice_score": 255.9
+    },
+    {
+      "issue_cluster": "Coupon & Promo UX Errors",
+      "category": "UX Friction",
+      "journey_stage": "Checkout & Payments",
+      "assigned_team": "Product",
+      "reach": 402,
+      "impact_score": 1.0,
+      "confidence": 0.8,
+      "effort_weeks": 1.5,
+      "rice_score": 214.4
+    },
+    {
+      "issue_cluster": "App Search & Cart Lag",
+      "category": "Bug / Crash",
+      "journey_stage": "Search & Browse",
+      "assigned_team": "Engineering",
+      "reach": 387,
+      "impact_score": 1.0,
+      "confidence": 0.95,
+      "effort_weeks": 2.5,
+      "rice_score": 147.1
+    },
+    {
+      "issue_cluster": "Map Pin & Address Editing",
+      "category": "UX Friction",
+      "journey_stage": "Onboarding",
+      "assigned_team": "Product",
+      "reach": 261,
+      "impact_score": 1.0,
+      "confidence": 0.8,
+      "effort_weeks": 2.0,
+      "rice_score": 104.4
+    },
+    {
+      "issue_cluster": "Scheduled Delivery & Subscriptions",
+      "category": "Feature Request",
+      "journey_stage": "Checkout & Payments",
+      "assigned_team": "Product",
+      "reach": 347,
+      "impact_score": 0.5,
+      "confidence": 0.7,
+      "effort_weeks": 4.0,
+      "rice_score": 30.4
+    },
+    {
+      "issue_cluster": "Saved Shopping List & Split Pay",
+      "category": "Feature Request",
+      "journey_stage": "Search & Browse",
+      "assigned_team": "Product",
+      "reach": 125,
+      "impact_score": 0.5,
+      "confidence": 0.7,
+      "effort_weeks": 2.5,
+      "rice_score": 17.5
+    }
+  ],
+  "sample_p0_tickets": [
+    {
+      "record_id": "VOC-00228",
+      "created_at": "2026-12-24 23:03:07",
+      "channel": "play_store",
+      "app_version": "v4.3.0-beta",
+      "city": "Mumbai",
+      "text": "Love the speed, would be nice to split payment between wallet and UPI."
+    },
+    {
+      "record_id": "VOC-00633",
+      "created_at": "2026-12-24 19:52:23",
+      "channel": "play_store",
+      "app_version": "v4.3.0-beta",
+      "city": "Delhi NCR",
+      "text": "Fatal error on checkout payment page, cannot place order at all."
+    },
+    {
+      "record_id": "VOC-02587",
+      "created_at": "2026-12-24 13:23:04",
+      "channel": "support_ticket",
+      "app_version": "v4.3.0-beta",
+      "city": "Pune",
+      "text": "App force closes when trying to pay via PhonePe or GPay."
+    },
+    {
+      "record_id": "VOC-01215",
+      "created_at": "2026-12-24 12:46:03",
+      "channel": "play_store",
+      "app_version": "v4.3.0-beta",
+      "city": "Hyderabad",
+      "text": "App force closes when trying to pay via PhonePe or GPay."
+    },
+    {
+      "record_id": "VOC-01452",
+      "created_at": "2026-12-24 12:21:54",
+      "channel": "play_store",
+      "app_version": "v4.3.0-beta",
+      "city": "Bengaluru",
+      "text": "Fatal error on checkout payment page, cannot place order at all."
+    },
+    {
+      "record_id": "VOC-03663",
+      "created_at": "2026-12-24 06:23:03",
+      "channel": "in_app_nps",
+      "app_version": "v4.3.0-beta",
+      "city": "Hyderabad",
+      "text": "App force closes when trying to pay via PhonePe or GPay."
+    },
+    {
+      "record_id": "VOC-03081",
+      "created_at": "2026-12-24 00:51:31",
+      "channel": "play_store",
+      "app_version": "v4.3.0-beta",
+      "city": "Mumbai",
+      "text": "Fatal error on checkout payment page, cannot place order at all."
+    },
+    {
+      "record_id": "VOC-03267",
+      "created_at": "2026-12-23 20:24:57",
+      "channel": "support_ticket",
+      "app_version": "v4.3.0-beta",
+      "city": "Hyderabad",
+      "text": "Fatal error on checkout payment page, cannot place order at all."
+    }
+  ]
+}

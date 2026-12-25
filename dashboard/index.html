@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseOps | Product Operations & VoC Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { background: #09090b; color: #f4f4f5; }
+    .glass-card { background: rgba(24, 24, 27, 0.72); border: 1px solid rgba(63, 63, 70, 0.55); backdrop-filter: blur(12px); }
+    .nav-btn.active { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Left Sidebar -->
+  <aside class="w-full lg:w-64 lg:min-h-screen border-b lg:border-b-0 lg:border-r border-zinc-800/80 bg-zinc-950/95 flex flex-col justify-between shrink-0">
+    <div class="p-5">
+      <div class="flex items-center justify-between lg:justify-start gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-mono font-bold text-sm">
+            PO
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-white tracking-tight">PulseOps</div>
+            <div class="text-[11px] text-zinc-400">Product Ops Center</div>
+          </div>
+        </div>
+        <button id="open-digest-mobile" class="lg:hidden px-2.5 py-1 text-xs rounded-md bg-zinc-800 text-zinc-200 border border-zinc-700">Digest</button>
+      </div>
+
+      <nav class="mt-6 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5" id="sidebar-nav">
+        <button data-tab="overview" class="nav-btn active flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-transparent text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition">
+          <span>01</span><span>Overview & Gates</span>
+        </button>
+        <button data-tab="explorer" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-transparent text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition">
+          <span>02</span><span>Feedback Explorer</span>
+        </button>
+        <button data-tab="sla" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-transparent text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition">
+          <span>03</span><span>SLA & Escalations</span>
+        </button>
+        <button data-tab="rice" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-transparent text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition">
+          <span>04</span><span>RICE & Triage SOP</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="hidden lg:block p-5 border-t border-zinc-800/80 space-y-3">
+      <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Pipeline Status</div>
+      <div class="flex items-center gap-2 text-xs text-zinc-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>DuckDB + Python Triaged</span>
+      </div>
+      <div id="sidebar-record-count" class="text-xs font-mono text-zinc-400">5,200 records loaded</div>
+      <button id="open-digest" class="w-full py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs font-medium text-zinc-200 transition">
+        Read Weekly Ops Digest
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 min-w-0 flex flex-col">
+    <!-- Sticky Filter Topbar -->
+    <header class="sticky top-0 z-20 bg-zinc-950/85 backdrop-blur-md border-b border-zinc-800/80 px-4 sm:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 id="page-title" class="text-base sm:text-lg font-semibold text-white">Overview & Release Readiness</h1>
+        <span id="release-pill" class="px-2.5 py-0.5 rounded-full text-xs font-medium border"></span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filter-version" class="bg-zinc-900 border border-zinc-700/80 text-zinc-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+          <option value="ALL">All Versions</option>
+          <option value="v4.3.0-beta">v4.3.0-beta</option>
+          <option value="v4.2.1">v4.2.1</option>
+          <option value="v4.2.0">v4.2.0</option>
+          <option value="v4.1.0">v4.1.0</option>
+        </select>
+        <select id="filter-channel" class="bg-zinc-900 border border-zinc-700/80 text-zinc-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+          <option value="ALL">All Channels</option>
+          <option value="play_store">Play Store</option>
+          <option value="support_ticket">Support Tickets</option>
+          <option value="in_app_nps">In-App NPS</option>
+        </select>
+        <select id="filter-city" class="bg-zinc-900 border border-zinc-700/80 text-zinc-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+          <option value="ALL">All Cities</option>
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Delhi NCR">Delhi NCR</option>
+          <option value="Hyderabad">Hyderabad</option>
+          <option value="Pune">Pune</option>
+        </select>
+        <button id="filter-reset" class="px-2.5 py-1.5 text-xs rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-400 hover:text-white transition">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <div class="p-4 sm:p-8 space-y-6 flex-1">
+      <!-- TAB 1: OVERVIEW & RELEASE GATES -->
+      <section id="tab-overview" class="tab-panel space-y-6">
+        <div id="kpi-strip" class="grid grid-cols-2 md:grid-cols-5 gap-3.5"></div>
+
+        <!-- Release Readiness Gate Cards -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">Release Readiness Gates</h2>
+            <span class="text-xs text-zinc-500 font-mono">Gate Rule: P0 &lt; 1.0% &amp; Crit Bugs &lt; 6.0%</span>
+          </div>
+          <div id="release-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 glass-card rounded-xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Weekly VoC Trend by Category</h3>
+                <p class="text-xs text-zinc-400">Live-filtered across selected version, channel &amp; city</p>
+              </div>
+            </div>
+            <div class="h-64"><canvas id="trendChart"></canvas></div>
+          </div>
+
+          <div class="lg:col-span-5 glass-card rounded-xl p-5">
+            <div class="mb-4">
+              <h3 class="text-sm font-semibold text-white">Issues by User Journey Stage</h3>
+              <p class="text-xs text-zinc-400">Where friction concentrates in the funnel</p>
+            </div>
+            <div class="h-64"><canvas id="journeyChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Top Pain Points Summary -->
+        <div class="glass-card rounded-xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-semibold text-white">Top Issue Clusters (Click any row to inspect tickets)</h3>
+              <p class="text-xs text-zinc-400">Quantified clusters feeding the weekly Product-Eng triage sync</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-[11px] uppercase text-zinc-400 border-b border-zinc-800">
+                <tr>
+                  <th class="py-2.5 pr-3">Issue Cluster</th>
+                  <th class="py-2.5 px-3">Category</th>
+                  <th class="py-2.5 px-3">Journey Stage</th>
+                  <th class="py-2.5 px-3">Owner</th>
+                  <th class="py-2.5 px-3 text-right">Mentions</th>
+                  <th class="py-2.5 px-3 text-right">P0 / P1</th>
+                  <th class="py-2.5 pl-3 text-right">Avg Rating</th>
+                </tr>
+              </thead>
+              <tbody id="pain-table" class="divide-y divide-zinc-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FEEDBACK EXPLORER -->
+      <section id="tab-explorer" class="tab-panel hidden space-y-5">
+        <div class="glass-card rounded-xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <input id="search-input" type="text" placeholder="Search feedback text, record ID, or cluster..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+          <div class="flex flex-wrap gap-2">
+            <select id="exp-category" class="bg-zinc-900 border border-zinc-700/80 text-zinc-200 text-xs rounded-lg px-2.5 py-2">
+              <option value="ALL">All Categories</option>
+              <option value="Bug / Crash">Bug / Crash</option>
+              <option value="UX Friction">UX Friction</option>
+              <option value="Delivery / Ops">Delivery / Ops</option>
+              <option value="Feature Request">Feature Request</option>
+              <option value="Positive">Positive</option>
+            </select>
+            <select id="exp-severity" class="bg-zinc-900 border border-zinc-700/80 text-zinc-200 text-xs rounded-lg px-2.5 py-2">
+              <option value="ALL">All Severities</option>
+              <option value="P0">P0 (Blocker)</option>
+              <option value="P1">P1 (High)</option>
+              <option value="P2">P2 (Medium)</option>
+              <option value="P3">P3 (Low)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-xl overflow-hidden">
+          <div class="px-5 py-3 border-b border-zinc-800 flex items-center justify-between text-xs text-zinc-400">
+            <span id="explorer-count">Showing 0 records</span>
+            <div class="flex items-center gap-2">
+              <button id="prev-page" class="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-700 hover:text-white disabled:opacity-40">Prev</button>
+              <span id="page-indicator" class="font-mono">1 / 1</span>
+              <button id="next-page" class="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-700 hover:text-white disabled:opacity-40">Next</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-[11px] uppercase text-zinc-400 border-b border-zinc-800 bg-zinc-950/50">
+                <tr>
+                  <th class="py-2.5 px-4">ID / Date</th>
+                  <th class="py-2.5 px-3">Sev</th>
+                  <th class="py-2.5 px-3">Cluster &amp; Stage</th>
+                  <th class="py-2.5 px-3">Feedback</th>
+                  <th class="py-2.5 px-4">Meta</th>
+                </tr>
+              </thead>
+              <tbody id="explorer-table" class="divide-y divide-zinc-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SLA & ESCALATIONS -->
+      <section id="tab-sla" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 glass-card rounded-xl p-5">
+            <h3 class="text-sm font-semibold text-white mb-1">Support SLA Compliance by Severity &amp; Tier</h3>
+            <p class="text-xs text-zinc-400 mb-4">Target SLAs: P0 = 4h, P1 = 12h, P2 = 24h, P3 = 48h</p>
+            <div class="h-64"><canvas id="slaChart"></canvas></div>
+          </div>
+
+          <div class="lg:col-span-6 glass-card rounded-xl p-5">
+            <h3 class="text-sm font-semibold text-white mb-4">SLA Breakdown Table</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-[11px] uppercase text-zinc-400 border-b border-zinc-800">
+                  <tr>
+                    <th class="py-2 pr-2">Sev</th>
+                    <th class="py-2 px-2">Tier</th>
+                    <th class="py-2 px-2">Tickets</th>
+                    <th class="py-2 px-2">Avg First Resp</th>
+                    <th class="py-2 px-2">Avg Res / Target</th>
+                    <th class="py-2 pl-2 text-right">SLA %</th>
+                  </tr>
+                </thead>
+                <tbody id="sla-table" class="divide-y divide-zinc-800/60"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-xl p-5">
+          <h3 class="text-sm font-semibold text-white mb-3">Latest P0 Blocker Escalations (4-Hour Engineering SLA)</h3>
+          <div id="p0-feed" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: RICE BACKLOG & SOP -->
+      <section id="tab-rice" class="tab-panel hidden space-y-6">
+        <div class="glass-card rounded-xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-semibold text-white">RICE-Prioritized Product &amp; Ops Backlog</h3>
+              <p class="text-xs text-zinc-400">Formula: (Reach &times; Impact &times; Confidence) / Effort (weeks)</p>
+            </div>
+            <select id="rice-team-filter" class="bg-zinc-900 border border-zinc-700 text-zinc-200 text-xs rounded-lg px-3 py-1.5">
+              <option value="ALL">All Teams</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Product">Product</option>
+              <option value="Operations">Operations</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-[11px] uppercase text-zinc-400 border-b border-zinc-800">
+                <tr>
+                  <th class="py-2.5 pr-3">Issue Cluster</th>
+                  <th class="py-2.5 px-2">Owner</th>
+                  <th class="py-2.5 px-2 text-right">Reach</th>
+                  <th class="py-2.5 px-2 text-right">Impact</th>
+                  <th class="py-2.5 px-2 text-right">Conf</th>
+                  <th class="py-2.5 px-2 text-right">Effort</th>
+                  <th class="py-2.5 pl-2 text-right">RICE Score</th>
+                </tr>
+              </thead>
+              <tbody id="rice-table" class="divide-y divide-zinc-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="glass-card rounded-xl p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-white">Release Readiness Gate Policy</h3>
+            <ul class="text-xs text-zinc-300 space-y-2 list-disc list-inside leading-relaxed">
+              <li><strong class="text-white">Gate 1 (P0 Blocker Rate):</strong> Must remain <code class="text-emerald-400">&lt; 1.0%</code> of release feedback before 100% rollout.</li>
+              <li><strong class="text-white">Gate 2 (Critical Bug Rate):</strong> Combined P0 + P1 bugs must remain <code class="text-emerald-400">&lt; 6.0%</code>.</li>
+              <li><strong class="text-white">Gate 3 (Zero Aging P0s):</strong> No unresolved P0 ticket older than 4 hours at release cutover.</li>
+              <li><strong class="text-rose-300">Auto-Action on Breach:</strong> Product Ops freezes beta rollout and triggers a 15-min triage sync with Release Eng &amp; Checkout PM.</li>
+            </ul>
+          </div>
+
+          <div class="glass-card rounded-xl p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-white">Cross-Functional RACI Ownership</h3>
+            <div class="text-xs text-zinc-300 space-y-2">
+              <div class="flex justify-between py-1.5 border-b border-zinc-800"><span>VoC Ingestion &amp; Clustering</span><span class="font-mono text-emerald-400">Product Ops (R/A)</span></div>
+              <div class="flex justify-between py-1.5 border-b border-zinc-800"><span>P0 Escalation &amp; Release Gate</span><span class="font-mono text-rose-400">Product Ops + Eng (R)</span></div>
+              <div class="flex justify-between py-1.5 border-b border-zinc-800"><span>RICE Scoring &amp; Weekly Digest</span><span class="font-mono text-amber-400">Product Ops (R) / PM (A)</span></div>
+              <div class="flex justify-between py-1.5"><span>Sprint Commitment &amp; Hotfix</span><span class="font-mono text-sky-400">PM (A) / Eng (R)</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Weekly Digest Modal -->
+  <div id="digest-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <div class="text-xs font-mono text-emerald-400 uppercase">Weekly Product Ops Digest</div>
+          <h2 class="text-lg font-bold text-white">Release &amp; VoC Executive Memo</h2>
+        </div>
+        <button id="close-digest" class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800 text-zinc-300 hover:text-white">Close</button>
+      </div>
+      <div class="text-sm text-zinc-300 space-y-3 leading-relaxed">
+        <div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs">
+          <strong>DECISION: HOLD v4.3.0-beta ROLLOUT</strong> — P0 UPI checkout crash rate spiked above the 1.0% gate threshold. Rollout frozen pending Android 14 payment intent hotfix.
+        </div>
+        <p><strong class="text-white">1. Top Non-Bug Friction:</strong> Hidden checkout/surge fees (P1) and peak-hour delivery delays (P2) account for the largest share of negative ratings across all versions.</p>
+        <p><strong class="text-white">2. Recommended Next-Sprint Actions:</strong></p>
+        <ul class="list-disc list-inside space-y-1 text-xs text-zinc-300">
+          <li><strong>Hotfix UPI Checkout Crash (Engineering, 1.0w):</strong> Highest RICE score; unblock v4.3.0 GA.</li>
+          <li><strong>Upfront Fee Transparency in Cart (Product, 1.0w):</strong> Surface handling/surge fees before final payment step; A/B test checkout conversion.</li>
+          <li><strong>Instant Self-Serve Refund &lt; Rs 250 (Delivery Ops, 2.0w):</strong> Eliminate 15-min bot loops driving P1 SLA breaches.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let SUMMARY = null;
+    let ALL_RECORDS = [];
+    let CHARTS = {};
+    let currentPage = 1;
+    const PAGE_SIZE = 15;
+
+    const sevBadge = sev => ({
+      P0: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+      P1: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+      P2: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+      P3: 'bg-zinc-700/40 text-zinc-300 border-zinc-600/50',
+    }[sev] || 'bg-zinc-800 text-zinc-300 border-zinc-700');
+
+    function getFilteredRecords() {
+      const ver = document.getElementById('filter-version').value;
+      const ch = document.getElementById('filter-channel').value;
+      const city = document.getElementById('filter-city').value;
+      return ALL_RECORDS.filter(r =>
+        (ver === 'ALL' || r.ver === ver) &&
+        (ch === 'ALL' || r.ch === ch) &&
+        (city === 'ALL' || r.city === city)
+      );
+    }
+
+    function renderOverview(records) {
+      const total = records.length;
+      const actionable = records.filter(r => r.cat !== 'Positive').length;
+      const p0s = records.filter(r => r.sev === 'P0').length;
+      const avgRating = total ? (records.reduce((s, r) => s + r.rat, 0) / total).toFixed(2) : '0.00';
+      const tickets = records.filter(r => r.ch === 'support_ticket' && r.br !== null);
+      const slaPct = tickets.length ? ((1 - tickets.filter(t => t.br === 1).length / tickets.length) * 100).toFixed(1) : '—';
+
+      const kpis = [
+        ['VoC Volume', total.toLocaleString(), 'Filtered records'],
+        ['Actionable Issues', actionable.toLocaleString(), `${total ? Math.round((actionable / total) * 100) : 0}% of total`],
+        ['P0 Blockers', p0s.toLocaleString(), '4h Eng SLA'],
+        ['Avg Rating', `${avgRating} / 5.0`, 'Across channels'],
+        ['Support SLA Met', `${slaPct}%`, `${tickets.length} tickets`],
+      ];
+      document.getElementById('kpi-strip').innerHTML = kpis.map(([lbl, val, sub]) => `
+        <div class="glass-card rounded-xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-zinc-400">${lbl}</div>
+          <div class="text-2xl font-bold text-white mt-1 font-mono">${val}</div>
+          <div class="text-[11px] text-zinc-500 mt-1">${sub}</div>
+        </div>
+      `).join('');
+
+      // Release Health Cards (from DuckDB summary)
+      document.getElementById('release-cards').innerHTML = SUMMARY.release_health.map(r => {
+        const isHold = r.release_gate_status.includes('HOLD');
+        const pill = isHold ? 'bg-rose-500/15 text-rose-300 border-rose-500/40' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+        const barColor = isHold ? 'bg-rose-500' : 'bg-emerald-500';
+        const barWidth = Math.min(100, (r.p0_rate_pct / 2.5) * 100);
+        return `
+          <div class="glass-card rounded-xl p-4 space-y-3 ${isHold ? 'border-rose-500/40' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="font-mono font-semibold text-white text-sm">${r.app_version}</span>
+              <span class="px-2 py-0.5 text-[11px] font-medium rounded-full border ${pill}">${r.release_gate_status}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div><div class="text-zinc-500">Volume</div><div class="font-mono text-zinc-200">${r.total_feedback}</div></div>
+              <div><div class="text-zinc-500">Rating</div><div class="font-mono text-zinc-200">${r.avg_rating}</div></div>
+              <div><div class="text-zinc-500">P0 Rate</div><div class="font-mono ${isHold ? 'text-rose-400 font-bold' : 'text-zinc-200'}">${r.p0_rate_pct}%</div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-zinc-500 mb-1"><span>P0 Threshold (1.0%)</span><span>${r.p0_count} P0s</span></div>
+              <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                <div class="h-full ${barColor}" style="width: ${barWidth}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Dynamic Weekly Trend Chart
+      const cats = ['Bug / Crash', 'UX Friction', 'Delivery / Ops', 'Feature Request'];
+      const colors = ['#f43f5e', '#f59e0b', '#38bdf8', '#a78bfa'];
+      const weekMap = {};
+      records.forEach(r => {
+        const d = new Date(r.dt);
+        const day = d.getDay();
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+        const wk = new Date(d.setDate(diff)).toISOString().slice(0, 10);
+        if (!weekMap[wk]) weekMap[wk] = {};
+        weekMap[wk][r.cat] = (weekMap[wk][r.cat] || 0) + 1;
+      });
+      const weeks = Object.keys(weekMap).sort();
+
+      if (CHARTS.trend) CHARTS.trend.destroy();
+      CHARTS.trend = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels: weeks,
+          datasets: cats.map((c, i) => ({
+            label: c,
+            data: weeks.map(w => weekMap[w][c] || 0),
+            borderColor: colors[i],
+            backgroundColor: colors[i] + '22',
+            tension: 0.35,
+            fill: false,
+            borderWidth: 2,
+          })),
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#71717a', font: { size: 10 } }, grid: { color: '#27272a' } },
+            y: { ticks: { color: '#71717a', font: { size: 10 } }, grid: { color: '#27272a' } },
+          },
+        },
+      });
+
+      // Dynamic Journey Stage Bar Chart
+      const stages = ['Checkout & Payments', 'Post-Order & Delivery', 'Onboarding', 'Search & Browse', 'General'];
+      const stageCounts = stages.map(s => records.filter(r => r.cat !== 'Positive' && r.stg === s).length);
+      if (CHARTS.journey) CHARTS.journey.destroy();
+      CHARTS.journey = new Chart(document.getElementById('journeyChart'), {
+        type: 'bar',
+        data: {
+          labels: stages,
+          datasets: [{
+            label: 'Issues',
+            data: stageCounts,
+            backgroundColor: ['#f43f5e', '#38bdf8', '#f59e0b', '#a78bfa', '#71717a'],
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#71717a', font: { size: 10 } }, grid: { color: '#27272a' } },
+            y: { ticks: { color: '#d4d4d8', font: { size: 11 } }, grid: { display: false } },
+          },
+        },
+      });
+
+      // Dynamic Pain-Point Matrix
+      const clusters = {};
+      records.filter(r => r.cat !== 'Positive').forEach(r => {
+        if (!clusters[r.cl]) {
+          clusters[r.cl] = { cl: r.cl, cat: r.cat, stg: r.stg, team: r.team, count: 0, p01: 0, ratingSum: 0 };
+        }
+        const c = clusters[r.cl];
+        c.count++;
+        if (r.sev === 'P0' || r.sev === 'P1') c.p01++;
+        c.ratingSum += r.rat;
+      });
+      const sortedClusters = Object.values(clusters).sort((a, b) => b.count - a.count);
+      document.getElementById('pain-table').innerHTML = sortedClusters.map(c => `
+        <tr class="hover:bg-zinc-900/70 cursor-pointer transition" onclick="jumpToCluster('${c.cl.replace(/'/g, "\\'")}')">
+          <td class="py-2.5 pr-3 font-medium text-white">${c.cl}</td>
+          <td class="py-2.5 px-3 text-xs text-zinc-300">${c.cat}</td>
+          <td class="py-2.5 px-3 text-xs text-zinc-400">${c.stg}</td>
+          <td class="py-2.5 px-3 text-xs text-zinc-300">${c.team}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-zinc-200">${c.count}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-amber-300">${c.p01}</td>
+          <td class="py-2.5 pl-3 text-right font-mono text-zinc-300">${(c.ratingSum / c.count).toFixed(2)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderExplorer(records) {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const cat = document.getElementById('exp-category').value;
+      const sev = document.getElementById('exp-severity').value;
+
+      const filtered = records.filter(r =>
+        (cat === 'ALL' || r.cat === cat) &&
+        (sev === 'ALL' || r.sev === sev) &&
+        (!q || r.txt.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.cl.toLowerCase().includes(q))
+      );
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const slice = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+      document.getElementById('explorer-count').textContent = `Showing ${filtered.length.toLocaleString()} matching records`;
+      document.getElementById('page-indicator').textContent = `${currentPage} / ${totalPages}`;
+      document.getElementById('prev-page').disabled = currentPage <= 1;
+      document.getElementById('next-page').disabled = currentPage >= totalPages;
+
+      document.getElementById('explorer-table').innerHTML = slice.map(r => `
+        <tr class="hover:bg-zinc-900/50">
+          <td class="py-2.5 px-4 whitespace-nowrap">
+            <div class="font-mono text-xs text-white">${r.id}</div>
+            <div class="text-[11px] text-zinc-500">${r.dt}</div>
+          </td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 text-[11px] font-mono rounded border ${sevBadge(r.sev)}">${r.sev}</span></td>
+          <td class="py-2.5 px-3">
+            <div class="text-xs font-medium text-zinc-200">${r.cl}</div>
+            <div class="text-[11px] text-zinc-500">${r.stg}</div>
+          </td>
+          <td class="py-2.5 px-3 text-xs text-zinc-300 max-w-md">${r.txt}</td>
+          <td class="py-2.5 px-4 text-[11px] text-zinc-400 whitespace-nowrap">
+            <div>${r.ver} &middot; ${r.city}</div>
+            <div>${r.ch} &middot; ${r.rat}&#9733;</div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSLA() {
+      const rows = SUMMARY.sla_compliance;
+      document.getElementById('sla-table').innerHTML = rows.map(s => {
+        const cls = s.sla_compliance_pct < 70 ? 'text-rose-400' : s.sla_compliance_pct < 90 ? 'text-amber-400' : 'text-emerald-400';
+        return `
+          <tr>
+            <td class="py-2 pr-2 font-mono text-xs text-white">${s.severity}</td>
+            <td class="py-2 px-2 capitalize text-xs text-zinc-300">${s.user_tier}</td>
+            <td class="py-2 px-2 font-mono text-xs text-zinc-300">${s.ticket_count}</td>
+            <td class="py-2 px-2 font-mono text-xs text-zinc-300">${s.avg_first_response_hrs}h</td>
+            <td class="py-2 px-2 font-mono text-xs text-zinc-300">${s.avg_resolution_hrs}h / ${s.sla_target_hrs}h</td>
+            <td class="py-2 pl-2 text-right font-mono text-xs font-semibold ${cls}">${s.sla_compliance_pct}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      const sevs = ['P0', 'P1', 'P2', 'P3'];
+      const freeVals = sevs.map(sv => (rows.find(r => r.severity === sv && r.user_tier === 'free') || {}).sla_compliance_pct || 0);
+      const plusVals = sevs.map(sv => (rows.find(r => r.severity === sv && r.user_tier === 'plus') || {}).sla_compliance_pct || 0);
+
+      if (CHARTS.sla) CHARTS.sla.destroy();
+      CHARTS.sla = new Chart(document.getElementById('slaChart'), {
+        type: 'bar',
+        data: {
+          labels: sevs,
+          datasets: [
+            { label: 'Free Tier SLA %', data: freeVals, backgroundColor: '#71717a', borderRadius: 4 },
+            { label: 'Plus Tier SLA %', data: plusVals, backgroundColor: '#10b981', borderRadius: 4 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#a1a1aa', boxWidth: 10 } } },
+          scales: {
+            x: { ticks: { color: '#d4d4d8' }, grid: { display: false } },
+            y: { max: 100, ticks: { color: '#71717a' }, grid: { color: '#27272a' } },
+          },
+        },
+      });
+
+      document.getElementById('p0-feed').innerHTML = SUMMARY.sample_p0_tickets.map(t => `
+        <div class="bg-zinc-950/70 border border-rose-500/25 rounded-lg p-3.5 text-xs space-y-1.5">
+          <div class="flex items-center justify-between text-zinc-400">
+            <span class="font-mono text-rose-300 font-semibold">${t.record_id} &middot; ${t.app_version}</span>
+            <span>${t.channel} &middot; ${t.city}</span>
+          </div>
+          <p class="text-zinc-200 text-sm">${t.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderRice(team) {
+      const rows = team === 'ALL' ? SUMMARY.rice_backlog : SUMMARY.rice_backlog.filter(r => r.assigned_team === team);
+      document.getElementById('rice-table').innerHTML = rows.map(r => `
+        <tr class="hover:bg-zinc-900/50">
+          <td class="py-2.5 pr-3">
+            <div class="font-medium text-white">${r.issue_cluster}</div>
+            <div class="text-xs text-zinc-500">${r.category} &middot; ${r.journey_stage}</div>
+          </td>
+          <td class="py-2.5 px-2 text-xs text-zinc-300">${r.assigned_team}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-zinc-300">${r.reach}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-zinc-300">${r.impact_score}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-zinc-300">${r.confidence}</td>
+          <td class="py-2.5 px-2 text-right font-mono text-zinc-300">${r.effort_weeks}w</td>
+          <td class="py-2.5 pl-2 text-right font-mono font-bold text-emerald-400">${r.rice_score}</td>
+        </tr>
+      `).join('');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      const titles = {
+        overview: 'Overview & Release Readiness',
+        explorer: 'VoC Feedback Explorer',
+        sla: 'Support SLA & P0 Escalations',
+        rice: 'RICE Backlog & Triage SOP',
+      };
+      document.getElementById('page-title').textContent = titles[tabId];
+    }
+
+    window.jumpToCluster = function(clusterName) {
+      document.getElementById('search-input').value = clusterName;
+      document.getElementById('exp-category').value = 'ALL';
+      document.getElementById('exp-severity').value = 'ALL';
+      currentPage = 1;
+      renderExplorer(getFilteredRecords());
+      switchTab('explorer');
+    };
+
+    function refreshAll() {
+      const filtered = getFilteredRecords();
+      renderOverview(filtered);
+      renderExplorer(filtered);
+    }
+
+    async function init() {
+      const [sumRes, recRes] = await Promise.all([
+        fetch('./data/ops_summary.json'),
+        fetch('./data/voc_records.json'),
+      ]);
+      SUMMARY = await sumRes.json();
+      ALL_RECORDS = await recRes.json();
+
+      document.getElementById('sidebar-record-count').textContent = `${ALL_RECORDS.length.toLocaleString()} records loaded`;
+
+      const blocked = SUMMARY.release_health.find(r => r.release_gate_status.includes('HOLD'));
+      const pill = document.getElementById('release-pill');
+      if (blocked) {
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium border border-rose-500/40 bg-rose-500/15 text-rose-300';
+        pill.textContent = `GATE ALERT: HOLD ${blocked.app_version}`;
+      } else {
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium border border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+        pill.textContent = 'ALL RELEASES HEALTHY';
+      }
+
+      refreshAll();
+      renderSLA();
+      renderRice('ALL');
+
+      // Listeners
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      ['filter-version', 'filter-channel', 'filter-city'].forEach(id =>
+        document.getElementById(id).addEventListener('change', () => { currentPage = 1; refreshAll(); })
+      );
+      document.getElementById('filter-reset').addEventListener('click', () => {
+        document.getElementById('filter-version').value = 'ALL';
+        document.getElementById('filter-channel').value = 'ALL';
+        document.getElementById('filter-city').value = 'ALL';
+        currentPage = 1;
+        refreshAll();
+      });
+      ['search-input', 'exp-category', 'exp-severity'].forEach(id =>
+        document.getElementById(id).addEventListener('input', () => { currentPage = 1; renderExplorer(getFilteredRecords()); })
+      );
+      document.getElementById('prev-page').addEventListener('click', () => { currentPage--; renderExplorer(getFilteredRecords()); });
+      document.getElementById('next-page').addEventListener('click', () => { currentPage++; renderExplorer(getFilteredRecords()); });
+      document.getElementById('rice-team-filter').addEventListener('change', e => renderRice(e.target.value));
+
+      const modal = document.getElementById('digest-modal');
+      document.getElementById('open-digest').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
+      document.getElementById('open-digest-mobile').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
+      document.getElementById('close-digest').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+    }
+    init();
+  </script>
+</body>
+</html>

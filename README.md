@@ -2,7 +2,7 @@
 
 A **Product Operations** workflow that ingests multi-channel customer feedback (`Play Store`, `Support Tickets`, `In-App NPS`), classifies issues by **category, user journey stage, and severity (`P0`–`P3`)**, enforces **Release Readiness Gates**, and outputs a **RICE-prioritized PM backlog** + **Interactive Executive Dashboard**.
 
-> **Live Dashboard:** Deploy the `dashboard/` folder on Vercel and add your URL here.  
+> **Live Dashboard:** https://voc-product-ops-dashboard.vercel.app/.  
 > **Governance Docs:** [Triage & Release Readiness SOP](docs/TRIAGE_SOP.md) · [Weekly Product Ops Digest](docs/WEEKLY_VOC_DIGEST.md)
 
 ---

@@ -9,7 +9,7 @@ A **Product Operations** workflow that ingests multi-channel customer feedback (
 
 ## Triage & Release Gate Workflow
 
-*(GitHub renders this Mermaid diagram automatically.)*
+
 
 ```mermaid
 flowchart TD
